@@ -34,3 +34,12 @@ run = "bun run --filter @masterforms/web dev"
 description = "Postgres, API and web together"
 depends = ["db:up"]
 run = "mise dev:api ::: dev:web"
+
+[tasks.ci]
+description = "Everything CI runs"
+run = [
+  "bun install --frozen-lockfile",
+  "mise check",
+  "bun run build",
+  "bun audit --ignore=GHSA-g3hv-75wg-m249 --ignore=GHSA-c859-jr93-m5j4",
+]
