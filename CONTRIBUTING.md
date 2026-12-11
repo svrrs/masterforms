@@ -12,7 +12,7 @@ mise setup     # dependencies, git hooks, .env
 mise dev       # Postgres + API + web on http://localhost:5173
 ```
 
-Before opening a PR, run `mise check`. It runs exactly what CI runs: lint, typecheck, tests and a secret scan.
+Before opening a PR, run `mise check` (lint, typecheck, tests and a secret scan). `mise ci` adds the build and a dependency audit, which is everything CI runs. Each check is also its own task (`mise lint`, `mise test`, …) and its own job on the PR.
 
 - `bun run test` runs the test suite (Vitest). `bun test` is Bun's own runner and isn't used here.
 - `bun run format` formats everything with Biome. A pre-commit hook also formats staged files and blocks commits that contain secrets.
