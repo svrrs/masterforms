@@ -18,9 +18,33 @@ run = "docker compose -f infra/docker-compose.yml up -d --wait"
 description = "Stop Postgres"
 run = "docker compose -f infra/docker-compose.yml down"
 
+[tasks.lint]
+description = "Lint and format check (Biome)"
+run = "bun run lint"
+
+[tasks.typecheck]
+description = "Typecheck every package"
+run = "bun run typecheck"
+
+[tasks.test]
+description = "Run the test suite (Vitest)"
+run = "bun run test"
+
+[tasks.gitleaks]
+description = "Scan the git history for secrets"
+run = "gitleaks git --redact --no-banner"
+
+[tasks.build]
+description = "Build every app"
+run = "bun run build"
+
+[tasks."audit:deps"]
+description = "Audit dependencies for known vulnerabilities"
+run = "bun audit --ignore=GHSA-g3hv-75wg-m249 --ignore=GHSA-c859-jr93-m5j4"
+
 [tasks.check]
 description = "Lint, typecheck, test and scan for secrets"
-run = ["bun run lint", "bun run typecheck", "bun run test", "gitleaks git --redact --no-banner"]
+depends = ["lint", "typecheck", "test", "gitleaks"]
 
 [tasks."dev:api"]
 description = "API on localhost:3000"
@@ -36,10 +60,5 @@ depends = ["db:up"]
 run = "mise dev:api ::: dev:web"
 
 [tasks.ci]
-description = "Everything CI runs"
-run = [
-  "bun install --frozen-lockfile",
-  "mise check",
-  "bun run build",
-  "bun audit --ignore=GHSA-g3hv-75wg-m249 --ignore=GHSA-c859-jr93-m5j4",
-]
+description = "Everything CI runs, in one go"
+depends = ["check", "build", "audit:deps"]
